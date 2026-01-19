@@ -1,0 +1,93 @@
+import { StandardListView, Button, VerticalBox, HorizontalBox } from "std-widgets.slint";
+
+export struct NetworkAdapter {
+    name: string,
+    device_id: string,
+    adapter_type: string,
+}
+
+export component AppWindow inherits Window {
+    title: "Network Interface Repair Tool";
+    preferred-width: 700px;
+    preferred-height: 500px;
+
+    callback refresh-adapters();
+    callback repair-selected(int);
+
+    in-out property <[StandardListViewItem]> adapter-list: [];
+    in-out property <string> status-message: "Ready";
+    in-out property <bool> is-loading: false;
+
+    VerticalBox {
+        padding: 20px;
+        spacing: 15px;
+
+        Text {
+            text: "Network Interface Repair Tool";
+            font-size: 24px;
+            font-weight: 700;
+            horizontal-alignment: center;
+        }
+
+        Text {
+            text: "Select a network adapter to repair:";
+            font-size: 14px;
+        }
+
+        HorizontalBox {
+            spacing: 10px;
+            Button {
+                text: "Refresh List";
+                enabled: !root.is-loading;
+                clicked => {
+                    root.refresh-adapters();
+                }
+            }
+        }
+
+        list-view := StandardListView {
+            model: root.adapter-list;
+            current-item-changed(index) => {
+                if (index >= 0) {
+                    debug("Selected adapter at index: ", index);
+                }
+            }
+        }
+
+        HorizontalBox {
+            spacing: 10px;
+            alignment: center;
+
+            Button {
+                text: "Repair Selected Adapter";
+                primary: true;
+                enabled: list-view.current-item >= 0 && !root.is-loading;
+                clicked => {
+                    root.repair-selected(list-view.current-item);
+                }
+            }
+        }
+
+        Rectangle {
+            height: 80px;
+            border-radius: 5px;
+            border-width: 1px;
+            border-color: #ccc;
+            background: #f5f5f5;
+
+            VerticalBox {
+                padding: 10px;
+                Text {
+                    text: "Status:";
+                    font-weight: 600;
+                     color: black;
+                }
+                Text {
+                    text: root.status-message;
+                    wrap: word-wrap;
+                    color: root.is-loading ? #2196F3 : #333;
+                }
+            }
+        }
+    }
+}
